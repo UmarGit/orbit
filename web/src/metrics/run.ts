@@ -28,7 +28,12 @@ export type RunRecord = RunMeta & {
   spec: { parseErrors: number; validationErrors: number } | null;
 };
 
-export type SpecHealth = { parseErrors: number; validationErrors: number };
+export type SpecHealth = {
+  parseErrors: number;
+  validationErrors: number;
+  app?: string | null;
+  source?: string;
+};
 
 export type RunSupport = { layoutShift: boolean; longFrames: boolean };
 

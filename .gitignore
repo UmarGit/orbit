@@ -12,3 +12,4 @@ web/test-results/
 web/playwright-report/
 *.gguf
 *.safetensors
+orbit-runs-*.json

@@ -46,7 +46,7 @@ test.describe("streaming every golden tool", () => {
 
       const [run] = await exportRuns(page);
       expect(run).toMatchObject({ kind: "build", status: "done", layoutShift: 0 });
-      expect(run?.spec).toEqual({ parseErrors: 0, validationErrors: 0 });
+      expect(run?.spec).toMatchObject({ parseErrors: 0, validationErrors: 0 });
       expect(run?.tokens).toBeGreaterThan(10);
       const { ttftMs, ttfnMs, ttiMs } = run ?? {};
       expect(ttftMs).toBeGreaterThan(0);
