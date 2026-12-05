@@ -128,13 +128,45 @@ Notebook v3 with the same recipe as v2 (LoRA r=32, 2 epochs, best checkpoint by 
 
 Results on 200 test predictions (2026-12-05): 194/200 pass the checker; builds 100/137 exact, 128 valid, 113/137 on the right tool; patches 63/63 exact; 3 silent errors among 128 valid builds, 5 with wrong defaults only. Routing by query kind: held-out frames 22/22, seen concept names 20/21, value queries 49/58, held-out concept names 22/36. 9 builds invent an app id that is not a family. The app now loads `orbit-v3-q8_0.gguf`.
 
-Follow-up (2026-12-05): builds decode with `toolGrammar`, which allows only the 48 app ids listed in `shared/grammar/tools.txt` (patches and the base grammar are unchanged). A test checks that it accepts every v3 training build. This removes invented ids; it cannot fix a wrong but real tool. Presets now render as a "Scenarios" list (name, values on the right, a tint dot on the active one) instead of scrolling cards.
+Follow-up (2026-12-05): `toolGrammar` (only the 48 app ids in `shared/grammar/tools.txt`) was tried and then taken out of the app at Umar's request: it hides invented tools instead of making them good, and it rules out tools for questions outside the 48 families. It stays in `grammar.ts` with its tests, unused. Builds decode with the open grammar again. Presets now render as a "Scenarios" list (name, values on the right, a tint dot on the active one) instead of scrolling cards.
+
+## Track D: v4, teach the structure instead of the catalog `approved` (2026-12-05)
+
+The goal of v4 is the structure: how a question maps onto the parts of a tool. The ML families stay only as a floor for quality.
+
+v3 learned 48 tools by heart. Asked anything else ("speed of a car that travels 20 m in 2 hours", "my name is Umar"), it picks the nearest-sounding tool and fills in that tool's formulas, so the answer looks confident and is wrong. v4 should learn how a question maps onto the parts of a tool, so it can build a tool it has never seen, and say so plainly when there is nothing to build. No grammar change is needed: everything below uses v0.2 kinds.
+
+### D1. A compositional generator
+A new generator next to the 48 families. It samples a small problem and renders both the question and the tool from it, so every row has a reference and the checker still scores it:
+- **Quantities** with a name, unit and plausible range, drawn from many everyday and science domains (distance and time, price and quantity, voltage and resistance, mass and volume, rate and principal).
+- **A formula tree** over those quantities (products, ratios, powers, exp and log, sums), plus the quantity asked for.
+- **Rendering rules** that are the lesson: every number in the question becomes a slider or number with that default; the asked quantity becomes the first `stat`; intermediate values become `let`; a quantity the question varies ("as the time grows") becomes a `line` over that input; "compare" or "which" becomes a `bar` or `preset`; a limit ("can it", "does it fit") becomes `check` and `solve`; a ratio out of 100 can add `dots` and `say`.
+- **Questions** written several ways per problem, with typos and missing units, like v3.
+
+Share: about 60% composed rows, 40% the existing ML families (kept so ML quality does not drop).
+
+### D2. Concept questions without numbers
+"how does neuromorphic computing work, like an RC circuit?" gets a small playground of the idea behind it (a leaky neuron charging like an RC circuit, `v = 1 - exp(-t / tau)`) with a `say` line and a `suggest` toward a related tool. Hand-written seeds per concept, expanded by the generator. Only concepts we can show with a formula we know is right.
+
+### D3. Off-topic answers
+App side `done`: a strict check before the model (`web/src/model/scope.ts`) refuses chit-chat and general-knowledge questions (who is, where is, my name is, weather, news, jokes, emails) unless they carry ML or science words, and questions with no number and no such words. Orbi shakes its head and says "I only build tools for ML and numbers. Try a KV cache calculator." Data side, for questions that slip through:
+Questions with nothing to compute ("my name is Umar", "where is the bathroom") get a small tool in the existing grammar: `app hello`, a `say` line that Orbit builds small tools for numbers and ideas, and two or three `suggest` chips with real starting points. A few hundred rows. The model learns to answer plainly instead of forcing a tool.
+
+### D4. Randomness on purpose `done`
+A "Try another" button at the top right of a fresh tool rebuilds the same question at temperature 0.8 and replaces the tool. Hidden in the mock. Builds are greedy today, so the same question always gives the same tool. Add "Try another" after a build: the same question resampled at a modest temperature with the open grammar, so you can see alternative tools. Renderer and model settings only.
+
+### D5. Scoring for tools nobody wrote
+For composed rows the checker already compares results at random inputs (C3). Add two checks that need no reference: every number in the question appears as a default, and the asked quantity has a `stat`. Report held-out domains separately: a domain (say, chemistry) is left out of training entirely, so the score shows whether the structure transfers.
+
+### D6. Train and evaluate
+Same recipe as v3. Report on: the v3 test set (no regression), held-out domains, concept questions and off-topic questions.
 
 ## Order
 
 1. A1, A2, A3 (done 2026-12-05).
 2. B1 to B6 (done 2026-12-05).
 3. C1 to C6 (done 2026-12-05), then C7 (done 2026-12-05).
+4. D3 (app side) and D4 done 2026-12-05. Next: D1, D2, D3 (data), D5, D6.
 
 ## Ideas not scheduled
 

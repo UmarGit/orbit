@@ -30,7 +30,7 @@ Routing by kind of question:
 | Question with numbers | 49/58 |
 | Concept name held out of training | 22/36 |
 
-Unseen concept names are the weak spot. 9 of the 24 misrouted builds invented a tool name; the app now decodes builds with a grammar that allows only the 48 real tool names (`shared/grammar/tools.txt`), which rules those out. Its effect on the scores above has not been measured.
+Unseen concept names are the weak spot. 9 of the 24 misrouted builds invented a tool name; v4 will teach the model to build such tools properly instead (see `docs/task.md`, track D).
 
 Model: [`orbit-tools-v3-gguf`](https://huggingface.co/umarsheikh303/orbit-tools-v3-gguf). To reproduce: run `research/train/orbit_finetune_v3.ipynb` on a Colab T4, then `node web/scripts/check-pairs.ts orbit_v3_preds.jsonl`.
 
