@@ -12,6 +12,8 @@ export const buddyLines = {
   loadFailed: "I couldn't load the model. Ask again to retry.",
   answerFailed: "That didn't work. Try again.",
   starting: "Starting the model.",
+  offTopic: "I only build tools for ML and numbers. Try a KV cache calculator.",
+  poked: "Hi!",
 } as const;
 
 export const loadingLine = (progress: number | null) =>
@@ -23,7 +25,7 @@ const talkMs = 900;
 const sayMs = 2600;
 const sleepAfterMs = 45_000;
 
-type Saying = { line: string; mood: Mood; at: number };
+type Saying = { line: string; mood: Mood; at: number; ms?: number };
 
 function useAsleep(awake: boolean): boolean {
   const [asleep, setAsleep] = useState(false);
@@ -48,12 +50,13 @@ function useAsleep(awake: boolean): boolean {
   return asleep;
 }
 
-type Buddy = { mood: Mood; line: string | null; lineKey?: string };
+type Buddy = { mood: Mood; line: string | null; lineKey?: string; poke: () => void };
 
 export function useBuddy(): Buddy {
   const model = useModel((state) => state.status);
   const phase = useTools((state) => state.phase);
   const notice = useTools((state) => state.notice);
+  const declined = useTools((state) => state.declined);
   const undoDepth = useTools(
     (state) => state.tools.find((t) => t.id === state.activeId)?.history.length ?? 0,
   );
@@ -86,26 +89,36 @@ export function useBuddy(): Buddy {
   useEffect(() => {
     if (!saying) return;
     const talked = window.setTimeout(() => setTick((n) => n + 1), talkMs);
-    const done = window.setTimeout(() => setSaying(null), sayMs);
+    const done = window.setTimeout(() => setSaying(null), saying.ms ?? sayMs);
     return () => {
       window.clearTimeout(talked);
       window.clearTimeout(done);
     };
   }, [saying]);
 
+  useEffect(() => {
+    if (declined > 0)
+      setSaying({ line: buddyLines.offTopic, mood: "confused", at: performance.now(), ms: 5000 });
+  }, [declined]);
+
   const asleep = useAsleep(busy || saying !== null);
+  const poke = () => {
+    if (!busy && model.state !== "loading")
+      setSaying({ line: buddyLines.poked, mood: "happy", at: performance.now(), ms: 1400 });
+  };
 
   if (model.state === "loading")
-    return { mood: "thinking", line: loadingLine(model.progress), lineKey: "loading" };
+    return { mood: "thinking", line: loadingLine(model.progress), lineKey: "loading", poke };
   if (model.state === "error")
     return {
       mood: "confused",
       line: model.during === "load" ? buddyLines.loadFailed : buddyLines.answerFailed,
+      poke,
     };
-  if (busy) return { mood: "thinking", line: null };
+  if (busy) return { mood: "thinking", line: null, poke };
   if (saying) {
     const talking = performance.now() - saying.at < talkMs;
-    return { mood: talking ? "talking" : saying.mood, line: saying.line };
+    return { mood: talking ? "talking" : saying.mood, line: saying.line, poke };
   }
-  return { mood: asleep ? "sleeping" : "idle", line: null };
+  return { mood: asleep ? "sleeping" : "idle", line: null, poke };
 }

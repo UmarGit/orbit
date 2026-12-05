@@ -22,7 +22,7 @@ export function ChatField() {
     const tool = state.draft ?? state.tools.find((t) => t.id === state.activeId);
     return tintColor(parseSpec(tool?.source ?? "").header?.tint ?? "graphite");
   });
-  const { mood, line, lineKey } = useBuddy();
+  const { mood, line, lineKey, poke } = useBuddy();
   const busy = phase === "building" || phase === "patching";
 
   return (
@@ -50,10 +50,12 @@ export function ChatField() {
           disabled={busy}
           onSubmit={phase === "home" ? startBuild : refine}
           leading={(typing) => (
-            <Orbi
-              mood={typing && (mood === "idle" || mood === "sleeping") ? "listening" : mood}
-              tint={tint}
-            />
+            <span onPointerDown={poke} className="cursor-default">
+              <Orbi
+                mood={typing && (mood === "idle" || mood === "sleeping") ? "listening" : mood}
+                tint={tint}
+              />
+            </span>
           )}
         />
       </div>

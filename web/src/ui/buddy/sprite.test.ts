@@ -14,9 +14,25 @@ describe("Orbi", () => {
     expect(faces.size).toBe(moods.length);
   });
 
-  it("blinks now and then while idle", () => {
-    const frames = Array.from({ length: 28 }, (_, t) => key(orbiCells("idle", t)));
-    expect(new Set(frames).size).toBe(2);
+  it("blinks, looks around and hops now and then while idle", () => {
+    const frames = Array.from({ length: 80 }, (_, t) => key(orbiCells("idle", t)));
+    expect(new Set(frames).size).toBeGreaterThan(3);
+    expect(frames[0]).toBe(key(orbiCells("idle", 80)));
+  });
+
+  it("shakes its head when confused", () => {
+    const left = (t: number) => Math.min(...orbiCells("confused", t).map(([x]) => x));
+    expect(left(1)).not.toBe(left(2));
+  });
+
+  it("moves by at most two pixels", () => {
+    for (const mood of moods)
+      for (let t = 0; t < 80; t++) {
+        const body = orbiCells(mood, t).filter(([, , paint]) => paint === "B");
+        const ys = body.map(([, y]) => y);
+        expect(Math.min(...ys), `${mood} ${t}`).toBeGreaterThanOrEqual(1);
+        expect(Math.min(...ys), `${mood} ${t}`).toBeLessThanOrEqual(5);
+      }
   });
 
   it("moves its moon around while thinking, in the tool's tint", () => {

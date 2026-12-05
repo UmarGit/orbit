@@ -48,11 +48,36 @@ const glyphs = {
 export const frameMs = 125;
 const blinkEvery = 28;
 const orbitFrames = 14;
+const fidgetEvery = 80;
 
 function lookOf(mood: Mood, t: number): number {
   if (mood === "listening") return 1;
   if (mood === "thinking") return [-1, -1, 0, 1, 1, 0][Math.floor(t / 4) % 6] ?? 0;
+  if (mood === "idle") {
+    const k = t % fidgetEvery;
+    if (k >= 30 && k < 38) return -1;
+    if (k >= 38 && k < 46) return 1;
+  }
   return 0;
+}
+
+function offsetOf(mood: Mood, t: number): [dx: number, dy: number] {
+  switch (mood) {
+    case "happy":
+      return [0, [0, -1, -2, -1, 0, 0, 0, 0][t % 8] ?? 0];
+    case "idle":
+      return [0, [0, -1, -1, 0][(t % fidgetEvery) - 60] ?? 0];
+    case "listening":
+      return [0, [0, 0, 0, 1, 1, 0][Math.floor(t / 2) % 6] ?? 0];
+    case "thinking":
+      return [0, Math.sin((t / orbitFrames) * Math.PI * 2) > 0.5 ? 1 : 0];
+    case "talking":
+      return [0, Math.floor(t / 2) % 2 === 0 ? -1 : 0];
+    case "confused":
+      return [[0, -1, 1, -1, 1, 0][t % 32] ?? 0, 0];
+    default:
+      return [0, 0];
+  }
 }
 
 export function orbiCells(mood: Mood, t: number, still = false): Cell[] {
@@ -116,11 +141,11 @@ export function orbiCells(mood: Mood, t: number, still = false): Cell[] {
     put(mx + 2, my, "O");
   }
 
-  const hop = mood === "happy" && !still ? ([0, -1, -2, -1, 0, 0, 0, 0][frame % 8] ?? 0) : 0;
+  const [dx, dy] = still ? [0, 0] : offsetOf(mood, frame);
   const cells: Cell[] = [];
   grid.forEach((row, y) => {
     row.forEach((paint, x) => {
-      if (paint !== ".") cells.push([x, y + hop, paint as Paint]);
+      if (paint !== ".") cells.push([x + dx, y + dy, paint as Paint]);
     });
   });
 
