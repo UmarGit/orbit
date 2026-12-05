@@ -4,28 +4,24 @@ Generative UI for ML practitioners. A small model running in the browser writes 
 
 ## Results
 
-The model is Qwen3.5-0.8B with a LoRA adapter (r=32, 2 epochs, best checkpoint by validation loss), exported to GGUF q8_0 and run in the browser with wllama. A build turns a question into a tool spec; a patch changes an existing tool.
+The model is Qwen3.5-0.8B with a LoRA adapter (r=32, 2 epochs, best checkpoint by validation loss), trained on 9,859 checked rows, exported to GGUF q8_0 and run in the browser with wllama. A build turns a question into a tool spec; a patch changes an existing tool.
 
-Scores come from `web/scripts/check-pairs.ts`, which runs each prediction through the app's own parser, validator and evaluator and compares it with the reference tool. Predictions were made in Colab with greedy decoding and without the decoding grammar the app uses.
+Scores come from `web/scripts/check-pairs.ts`, which runs each prediction through the app's own parser, validator and evaluator and compares it with the reference tool. 200 test predictions, made with greedy decoding and without the decoding grammar the app uses. A third of the test builds use concept names or question frames held out of training.
 
-| | v2 | v3 |
-| --- | --- | --- |
-| Training rows (checked) | 9,143 | 9,859 |
-| Test predictions scored | 120 | 200 |
-| Pass the checker | 104/120 (87%) | 194/200 (97%) |
-| Builds, exact match | 34/76 (45%) | 100/137 (73%) |
-| Builds, valid | 58/76 (76%) | 128/137 (93%) |
-| Builds, right tool | 60/76 (79%) | 113/137 (82%) |
-| Builds with silent errors | 4 of 58 valid | 3 of 128 valid |
-| Builds with wrong defaults only | 8 | 5 |
-| Patches, exact match | 44/44 | 63/63 |
+| | Result |
+| --- | --- |
+| Pass the checker | 194/200 (97%) |
+| Builds, exact match | 100/137 (73%) |
+| Builds, valid | 128/137 (93%) |
+| Builds, right tool | 113/137 (82%) |
+| Builds with silent errors | 3 of 128 valid |
+| Builds with wrong defaults only | 5 |
+| Patches, exact match | 63/63 |
 
-The two test sets differ, and the v3 one is harder: a third of its builds use concept names or question frames held out of training. Read the columns as two separate measurements, not one benchmark.
-
-- **Silent error:** the tool parses, renders and runs, but at random inputs it computes a different value than the reference. Of the 3 in v3, one dropped an option (linear vs square-root learning-rate scaling), one left out fp8 from a precision list, and one is a mistake in the reference data (a GPT-style config scored against the Llama-style formula).
+- **Silent error:** the tool parses, renders and runs, but at random inputs it computes a different value than the reference. Of the 3, one dropped an option (linear vs square-root learning-rate scaling), one left out fp8 from a precision list, and one is a mistake in the reference data (a GPT-style config scored against the Llama-style formula).
 - **Wrong defaults only:** formulas match the reference, starting values do not.
 
-v3 routing by kind of question:
+Routing by kind of question:
 
 | Question | Right tool |
 | --- | --- |
@@ -36,7 +32,7 @@ v3 routing by kind of question:
 
 Unseen concept names are the weak spot. 9 of the 24 misrouted builds invented a tool name; the app now decodes builds with a grammar that allows only the 48 real tool names (`shared/grammar/tools.txt`), which rules those out. Its effect on the scores above has not been measured.
 
-Models: [`orbit-tools-v3-gguf`](https://huggingface.co/umarsheikh303/orbit-tools-v3-gguf) (used by the app), [`orbit-tools-v2-gguf`](https://huggingface.co/umarsheikh303/orbit-tools-v2-gguf). To reproduce: run `research/train/orbit_finetune_v3.ipynb` on a Colab T4, then `node web/scripts/check-pairs.ts orbit_v3_preds.jsonl`.
+Model: [`orbit-tools-v3-gguf`](https://huggingface.co/umarsheikh303/orbit-tools-v3-gguf). To reproduce: run `research/train/orbit_finetune_v3.ipynb` on a Colab T4, then `node web/scripts/check-pairs.ts orbit_v3_preds.jsonl`.
 
 ## Run the web app
 
