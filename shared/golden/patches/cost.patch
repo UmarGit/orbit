@@ -1,0 +1,2 @@
++ number days "Days" = 30
++ stat over_period "Cost over the period" = total * days unit=USD format=0.00

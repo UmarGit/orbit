@@ -1,0 +1,1 @@
++ stat entropy "Entropy" = -sum(p * log(p)) unit=nats format=0.00

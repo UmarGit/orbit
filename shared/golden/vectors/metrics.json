@@ -1,0 +1,71 @@
+[
+  {
+    "name": "default",
+    "inputs": {
+      "cm": [
+        80,
+        10,
+        20,
+        890
+      ]
+    },
+    "expected": {
+      "precision": 0.8,
+      "recall": 0.8888888888888888,
+      "f1": 0.8421052631578948,
+      "accuracy": 0.97,
+      "shares": [
+        0.08,
+        0.01,
+        0.02,
+        0.89
+      ]
+    }
+  },
+  {
+    "name": "balanced",
+    "inputs": {
+      "cm": [
+        50,
+        50,
+        50,
+        50
+      ]
+    },
+    "expected": {
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5,
+      "accuracy": 0.5,
+      "shares": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ]
+    }
+  },
+  {
+    "name": "perfect",
+    "inputs": {
+      "cm": [
+        10,
+        0,
+        0,
+        90
+      ]
+    },
+    "expected": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "accuracy": 1,
+      "shares": [
+        0.1,
+        0,
+        0,
+        0.9
+      ]
+    }
+  }
+]

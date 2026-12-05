@@ -1,0 +1,56 @@
+# Orbit spec and patch grammar for constrained decoding (llama.cpp GBNF).
+# Mirrors docs/spec.md v0.2 with attributes in the canonical order the golden specs use.
+# web/src/model/grammar.ts adds the root rule: spec-root for builds, patch-root for patches.
+
+spec-root ::= header "\n" (body "\n"){0,24}
+patch-root ::= (patch-line "\n"){0,12}
+
+patch-line ::= "+ " body | "- " id | "~ " id (" " change){1,4} | "= " (body | header)
+change ::= change-key "=" value
+change-key ::= "icon" | "tint" | "size" | "step" | "unit" | "format"
+
+header ::= "app " id " " string " icon=" icon " tint=" tint " size=" size
+icon ::= "memory" | "database" | "layers" | "clock" | "wave" | "flame" | "target" | "coin" | "chart"
+tint ::= "graphite" | "green" | "orange" | "purple" | "pink" | "blue" | "yellow"
+size ::= "s" | "m" | "l"
+
+body ::= slider | number | select | toggle | list | let | stat | bar | line | note | preset | flow | check | solve | grid | heat | say | dots | suggest
+
+slider ::= "slider " id " " string " " signed ".." signed " step=" num " = " signed unit?
+number ::= "number " id " " string " = " signed unit?
+select ::= "select " id " " string " " option ("|" option){1,9} " = " option
+toggle ::= "toggle " id " " string " = " ("on" | "off")
+list ::= "list " id " " string " = [" (signed (", " signed){0,15})? "]"
+let ::= "let " id " = " expr
+stat ::= "stat " id " " string " = " expr unit? format?
+bar ::= "bar " id " " string " = " expr (" labels=" expr)? unit? format?
+line ::= "line " id " " string " x=" bound ".." bound " y=" expr
+note ::= "note " string
+preset ::= "preset " id " " string (" " id "=" (signed | id | string)){1,6}
+flow ::= "flow " id " " string " = " id (", " id){1,5}
+check ::= "check " id " " string " = " compare unit? format?
+solve ::= "solve " id " " string " = " ("max" | "min") " " id " for " compare unit? format?
+grid ::= "grid " id " " string " rows=" option ("|" option){0,5} " cols=" option ("|" option){0,5} " = [" signed (", " signed){0,35} "]"
+say ::= "say " id " " string format?
+dots ::= "dots " id " " string " = " expr
+suggest ::= "suggest " string
+heat ::= "heat " id " " string " = " expr " cols=" [1-9] [0-9]? format?
+
+unit ::= " unit=" (id | string)
+format ::= " format=0" ("." "0"{1,4})?
+option ::= id | num | string
+bound ::= signed | id
+value ::= id | num | string
+
+expr ::= unary (" "? binop " "? unary){0,24}
+binop ::= "+" | "-" | "*" | "/" | "^"
+compare ::= expr " " ("<=" | ">=" | "==" | "!=" | "<" | ">") " " expr
+unary ::= "-"? primary
+primary ::= num | call | id | string | "(" expr ")" | "[" (expr (", " expr){0,15})? "]"
+call ::= "if(" compare ", " expr ", " expr ")" | fn "(" expr (", " expr){0,7} ")"
+fn ::= "exp" | "log" | "sqrt" | "ceil" | "floor" | "round" | "abs" | "cos" | "min" | "max" | "sum" | "mean" | "softmax" | "range" | "at"
+
+id ::= [A-Za-z_] [A-Za-z0-9_]{0,31}
+signed ::= "-"? num
+num ::= [0-9]{1,12} ("." [0-9]{1,8})? ([eE] [-+]? [0-9]{1,3})?
+string ::= "\"" [^"\\\n]{1,160} "\""

@@ -1,0 +1,102 @@
+[
+  {
+    "name": "7B bf16",
+    "inputs": {
+      "params": 7,
+      "precision": "bf16",
+      "vram": 24
+    },
+    "expected": {
+      "memory": 14,
+      "compare": [
+        28,
+        14,
+        14,
+        7,
+        3.5
+      ],
+      "fits": 1,
+      "largest": 12
+    }
+  },
+  {
+    "name": "7B int4",
+    "inputs": {
+      "params": 7,
+      "precision": "int4",
+      "vram": 24
+    },
+    "expected": {
+      "memory": 3.5,
+      "compare": [
+        28,
+        14,
+        14,
+        7,
+        3.5
+      ],
+      "fits": 1,
+      "largest": 48
+    }
+  },
+  {
+    "name": "70B fp32",
+    "inputs": {
+      "params": 70,
+      "precision": "fp32",
+      "vram": 24
+    },
+    "expected": {
+      "memory": 280,
+      "compare": [
+        280,
+        140,
+        140,
+        70,
+        35
+      ],
+      "fits": 0,
+      "largest": 6
+    }
+  },
+  {
+    "name": "0.8B int8",
+    "inputs": {
+      "params": 0.8,
+      "precision": "int8",
+      "vram": 24
+    },
+    "expected": {
+      "memory": 0.8,
+      "compare": [
+        3.2,
+        1.6,
+        1.6,
+        0.8,
+        0.4
+      ],
+      "fits": 1,
+      "largest": 24
+    }
+  },
+  {
+    "name": "13B fp16 on 16 GB",
+    "inputs": {
+      "params": 13,
+      "precision": "fp16",
+      "vram": 16
+    },
+    "expected": {
+      "memory": 26,
+      "compare": [
+        52,
+        26,
+        26,
+        13,
+        6.5
+      ],
+      "fits": 0,
+      "largest": 8
+    }
+  }
+]

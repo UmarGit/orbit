@@ -1,0 +1,51 @@
+[
+  {
+    "name": "default",
+    "inputs": {
+      "peak": 3,
+      "warmup": 500,
+      "total": 10000,
+      "final": 0
+    },
+    "expected": {
+      "end": 0,
+      "lr@0": 0,
+      "lr@250": 1.5,
+      "lr@500": 3,
+      "lr@5250": 1.5,
+      "lr@10000": 0
+    }
+  },
+  {
+    "name": "with floor",
+    "inputs": {
+      "peak": 6,
+      "warmup": 1000,
+      "total": 5000,
+      "final": 10
+    },
+    "expected": {
+      "end": 0.6000000000000001,
+      "lr@0": 0,
+      "lr@500": 3,
+      "lr@1000": 6,
+      "lr@3000": 3.3000000000000003,
+      "lr@5000": 0.6000000000000001
+    }
+  },
+  {
+    "name": "no warmup",
+    "inputs": {
+      "peak": 1,
+      "warmup": 0,
+      "total": 2000,
+      "final": 50
+    },
+    "expected": {
+      "end": 0.5,
+      "lr@0": 1,
+      "lr@1000": 0.75,
+      "lr@2000": 0.5
+    }
+  }
+]

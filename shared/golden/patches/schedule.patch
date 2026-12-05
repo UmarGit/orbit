@@ -1,0 +1,2 @@
+~ final step=1
++ stat warm_share "Warmup share" = warmup / total * 100 unit="%" format=0.0

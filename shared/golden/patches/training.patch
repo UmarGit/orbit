@@ -1,0 +1,2 @@
++ number gpu_price "GPU price per hour" = 2 unit=USD
++ stat compute "Compute cost" = hours * gpu_price unit=USD format=0.00

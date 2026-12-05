@@ -1,0 +1,53 @@
+[
+  {
+    "name": "default",
+    "inputs": {
+      "layers": 32,
+      "kv_heads": 8,
+      "head_dim": 128,
+      "seq": 8192,
+      "batch": 1,
+      "dtype": "fp16",
+      "weights": 16
+    },
+    "expected": {
+      "gib": 1,
+      "per_token": 128,
+      "need": 17
+    }
+  },
+  {
+    "name": "long context fp8",
+    "inputs": {
+      "layers": 32,
+      "kv_heads": 8,
+      "head_dim": 128,
+      "seq": 131072,
+      "batch": 1,
+      "dtype": "fp8",
+      "weights": 16
+    },
+    "expected": {
+      "gib": 8,
+      "per_token": 64,
+      "need": 24
+    }
+  },
+  {
+    "name": "batch 8 fp32",
+    "inputs": {
+      "layers": 24,
+      "kv_heads": 4,
+      "head_dim": 64,
+      "seq": 4096,
+      "batch": 8,
+      "dtype": "fp32",
+      "weights": 16
+    },
+    "expected": {
+      "gib": 1.5,
+      "per_token": 48,
+      "need": 17.5
+    }
+  }
+]

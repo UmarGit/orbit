@@ -1,0 +1,44 @@
+[
+  {
+    "name": "default",
+    "inputs": {
+      "examples": 50000,
+      "batch": 8,
+      "accum": 4,
+      "epochs": 3,
+      "sps": 1.5
+    },
+    "expected": {
+      "steps": 4689,
+      "hours": 1.95375
+    }
+  },
+  {
+    "name": "exact division",
+    "inputs": {
+      "examples": 64000,
+      "batch": 16,
+      "accum": 4,
+      "epochs": 1,
+      "sps": 2
+    },
+    "expected": {
+      "steps": 1000,
+      "hours": 0.5555555555555556
+    }
+  },
+  {
+    "name": "tiny dataset",
+    "inputs": {
+      "examples": 10,
+      "batch": 4,
+      "accum": 1,
+      "epochs": 10,
+      "sps": 0.5
+    },
+    "expected": {
+      "steps": 30,
+      "hours": 0.004166666666666667
+    }
+  }
+]

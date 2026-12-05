@@ -1,0 +1,210 @@
+{
+  "softmax": {
+    "en": [
+      "Softmax temperature playground",
+      "Show how temperature changes softmax probabilities",
+      "Let me play with sampling temperature on a few logits",
+      "bar chart of softmax over logits with a temperature slider",
+      "How does temperature flatten a probability distribution?",
+      "softmax(logits / T) visualizer",
+      "Interactive temperature scaling for next-token probabilities",
+      "I want to see the top token probability as I change temperature",
+      "temperature knob for softmax, logits 2 1 0.5 0 -1",
+      "Explain softmax temperature with a slider"
+    ],
+    "ru": [
+      "Песочница для температуры softmax",
+      "Покажи, как температура меняет вероятности softmax",
+      "Хочу поиграть с температурой сэмплирования на нескольких логитах",
+      "столбчатая диаграмма softmax по логитам со слайдером температуры",
+      "Как температура сглаживает распределение вероятностей?",
+      "визуализация softmax(logits / T)",
+      "Интерактивное масштабирование температуры для вероятностей следующего токена",
+      "Хочу видеть вероятность самого вероятного токена при изменении температуры",
+      "регулятор температуры для softmax, логиты 2 1 0.5 0 -1",
+      "Объясни температуру softmax со слайдером"
+    ]
+  },
+  "lora": {
+    "en": [
+      "LoRA trainable parameter calculator",
+      "How many parameters does LoRA rank 16 add?",
+      "count trainable params for a LoRA adapter",
+      "LoRA adapter size from rank, hidden size, target modules and layers",
+      "Estimate LoRA params for q, k, v, o on 32 layers",
+      "rank * (d_in + d_out) calculator for LoRA",
+      "How big is my LoRA adapter in millions of parameters?",
+      "Compare LoRA ranks by trainable parameter count",
+      "lora param count, hidden 4096, rank 16, 4 targets",
+      "Tool to compute LoRA trainable weights"
+    ],
+    "ru": [
+      "Калькулятор обучаемых параметров LoRA",
+      "Сколько параметров добавляет LoRA с рангом 16?",
+      "посчитай обучаемые параметры LoRA-адаптера",
+      "Размер LoRA-адаптера по рангу, размерности, целевым матрицам и слоям",
+      "Оцени число параметров LoRA для q, k, v, o на 32 слоях",
+      "калькулятор rank * (d_in + d_out) для LoRA",
+      "Насколько большой мой LoRA-адаптер в миллионах параметров?",
+      "Сравни ранги LoRA по числу обучаемых параметров",
+      "число параметров lora, размерность 4096, ранг 16, 4 матрицы",
+      "Инструмент для расчёта обучаемых весов LoRA"
+    ]
+  },
+  "weights": {
+    "en": [
+      "Model weight memory calculator",
+      "How much memory do the weights of a 7B model need in bf16?",
+      "VRAM for model weights at different precisions",
+      "weights size in GB for fp32, bf16, int8 and int4",
+      "Will a 70B model fit in memory in int4?",
+      "params times bits over 8 calculator",
+      "Compare weight memory across quantization levels",
+      "GB needed to load a 0.8B model",
+      "model size in gigabytes by precision",
+      "Memory footprint of LLM weights"
+    ],
+    "ru": [
+      "Калькулятор памяти под веса модели",
+      "Сколько памяти нужно весам 7B модели в bf16?",
+      "Видеопамять под веса модели при разной точности",
+      "размер весов в ГБ для fp32, bf16, int8 и int4",
+      "Поместится ли 70B модель в память в int4?",
+      "калькулятор: параметры умножить на биты и разделить на 8",
+      "Сравни память под веса при разных уровнях квантования",
+      "Сколько ГБ нужно, чтобы загрузить модель на 0.8B параметров",
+      "размер модели в гигабайтах по точности",
+      "Объём памяти под веса LLM"
+    ]
+  },
+  "kvcache": {
+    "en": [
+      "KV cache size calculator",
+      "How much memory does the KV cache take at 8k context?",
+      "KV cache memory for 32 layers, 8 KV heads, head dim 128",
+      "estimate KV cache in GiB for long context",
+      "Memory per token of the key value cache",
+      "kv cache = 2 * layers * kv_heads * head_dim * seq * batch * bytes",
+      "How does batch size change KV cache memory?",
+      "KV cache in fp8 versus fp16",
+      "GQA KV cache size for a 128k context",
+      "Tool to size the attention cache"
+    ],
+    "ru": [
+      "Калькулятор размера KV-кэша",
+      "Сколько памяти занимает KV-кэш при контексте 8k?",
+      "Память KV-кэша для 32 слоёв, 8 KV-голов, размерность головы 128",
+      "оцени KV-кэш в ГиБ для длинного контекста",
+      "Память на токен для кэша ключей и значений",
+      "kv кэш = 2 * слои * kv_головы * размерность * длина * батч * байты",
+      "Как размер батча меняет память KV-кэша?",
+      "KV-кэш в fp8 против fp16",
+      "Размер KV-кэша с GQA для контекста 128k",
+      "Инструмент для оценки кэша внимания"
+    ]
+  },
+  "training": {
+    "en": [
+      "Training plan calculator",
+      "How many optimizer steps for 50k examples, batch 8, accumulation 4, 3 epochs?",
+      "Estimate fine-tuning time from steps and seconds per step",
+      "steps per epoch with gradient accumulation",
+      "How long will my training run take?",
+      "number of steps and hours for a fine-tune",
+      "training time estimator",
+      "ceil(examples / (batch * accum)) * epochs",
+      "Plan a LoRA training run: steps and duration",
+      "How many hours to train 3 epochs?"
+    ],
+    "ru": [
+      "Калькулятор плана обучения",
+      "Сколько шагов оптимизатора для 50k примеров, батч 8, накопление 4, 3 эпохи?",
+      "Оцени время дообучения по числу шагов и секундам на шаг",
+      "шагов на эпоху с накоплением градиента",
+      "Сколько продлится моё обучение?",
+      "число шагов и часов для дообучения",
+      "оценка времени обучения",
+      "ceil(примеры / (батч * накопление)) * эпохи",
+      "Спланируй обучение LoRA: шаги и длительность",
+      "Сколько часов займут 3 эпохи обучения?"
+    ]
+  },
+  "schedule": {
+    "en": [
+      "Cosine LR schedule with warmup",
+      "Plot a cosine learning rate schedule with linear warmup",
+      "learning rate curve: warmup then cosine decay",
+      "Show the LR over training steps for cosine annealing",
+      "cosine decay to a minimum learning rate",
+      "Visualize warmup steps and peak learning rate",
+      "LR scheduler playground",
+      "What does cosine with 500 warmup steps look like?",
+      "learning rate vs step chart",
+      "Interactive cosine annealing schedule"
+    ],
+    "ru": [
+      "Косинусное расписание LR с разогревом",
+      "Построй косинусное расписание скорости обучения с линейным разогревом",
+      "кривая скорости обучения: разогрев, затем косинусное затухание",
+      "Покажи LR по шагам обучения для косинусного отжига",
+      "косинусное затухание до минимальной скорости обучения",
+      "Визуализируй шаги разогрева и пиковую скорость обучения",
+      "песочница для планировщика LR",
+      "Как выглядит косинус с 500 шагами разогрева?",
+      "график скорости обучения от шага",
+      "Интерактивное косинусное расписание"
+    ]
+  },
+  "metrics": {
+    "en": [
+      "Precision, recall and F1 calculator",
+      "Compute F1 from TP, FP, FN and TN",
+      "confusion matrix to precision and recall",
+      "What is my F1 with 80 true positives and 20 false positives?",
+      "classification metrics from counts",
+      "accuracy, precision, recall from a confusion matrix",
+      "F1 score tool",
+      "Show how false negatives affect recall",
+      "binary classifier metrics calculator",
+      "precision recall f1 accuracy"
+    ],
+    "ru": [
+      "Калькулятор точности, полноты и F1",
+      "Посчитай F1 по TP, FP, FN и TN",
+      "из матрицы ошибок в точность и полноту",
+      "Какой у меня F1 при 80 истинно положительных и 20 ложно положительных?",
+      "метрики классификации по счётчикам",
+      "accuracy, precision, recall по матрице ошибок",
+      "инструмент для F1-меры",
+      "Покажи, как ложно отрицательные влияют на полноту",
+      "калькулятор метрик бинарного классификатора",
+      "точность полнота f1 accuracy"
+    ]
+  },
+  "cost": {
+    "en": [
+      "Token cost calculator",
+      "How much will 1M input and 200k output tokens cost?",
+      "API cost from tokens and price per million",
+      "estimate LLM spend for a batch job",
+      "input and output token pricing calculator",
+      "tokens times price per million",
+      "What does this prompt volume cost?",
+      "Split cost between input and output tokens",
+      "LLM bill estimator",
+      "Cost of a run given token counts and prices"
+    ],
+    "ru": [
+      "Калькулятор стоимости токенов",
+      "Сколько будут стоить 1M входных и 200k выходных токенов?",
+      "Стоимость API по токенам и цене за миллион",
+      "оцени расходы на LLM для пакетной задачи",
+      "калькулятор цены входных и выходных токенов",
+      "токены умножить на цену за миллион",
+      "Сколько стоит такой объём запросов?",
+      "Раздели стоимость между входными и выходными токенами",
+      "оценка счёта за LLM",
+      "Стоимость прогона по числу токенов и ценам"
+    ]
+  }
+}

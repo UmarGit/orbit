@@ -1,0 +1,2 @@
++ number base "Base model parameters" = 7 unit=B
++ stat share "Share of the base model" = params / (base * 1e9) * 100 unit="%" format=0.000
