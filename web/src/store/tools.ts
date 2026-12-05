@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { goldenSpecs, pickGolden } from "../golden";
+import { outOfScope } from "../model/scope";
 import {
   applyPatch,
   defaultsOf,
@@ -18,6 +19,8 @@ export type Tool = {
   values: InputValues;
   status: "draft" | "saved";
   history: Snapshot[];
+  temperature?: number;
+  replaces?: string;
 };
 
 export type Snapshot = { source: string; values: InputValues; change: string };
@@ -34,10 +37,12 @@ type State = {
   change: string | null;
   base: Snapshot | null;
   notice: string | null;
+  declined: number;
 };
 
 type Actions = {
   startBuild: (prompt: string) => void;
+  tryAnother: () => void;
   appendSource: (id: string, chunk: string) => void;
   finishBuild: (id: string) => void;
   open: (id: string) => void;
@@ -51,6 +56,7 @@ type Actions = {
 };
 
 let counter = 0;
+const anotherTemperature = 0.8;
 const nextId = (goldenId: string) => `${goldenId}-${Date.now().toString(36)}-${counter++}`;
 
 export function savedFromGolden(goldenId: string): Tool {
@@ -79,8 +85,13 @@ export const useTools = create<State & Actions>((set, get) => ({
   change: null,
   base: null,
   notice: null,
+  declined: 0,
 
   startBuild: (prompt) => {
+    if (outOfScope(prompt)) {
+      set((state) => ({ declined: state.declined + 1 }));
+      return;
+    }
     const goldenId = pickGolden(prompt);
     const draft: Tool = {
       id: nextId(goldenId),
@@ -90,6 +101,24 @@ export const useTools = create<State & Actions>((set, get) => ({
       values: {},
       status: "draft",
       history: [],
+    };
+    set({ draft, activeId: draft.id, phase: "building", notice: null });
+  },
+
+  tryAnother: () => {
+    const { phase, activeId, tools } = get();
+    const tool = tools.find((t) => t.id === activeId);
+    if (phase !== "ready" || !tool) return;
+    const draft: Tool = {
+      id: nextId(tool.goldenId),
+      goldenId: tool.goldenId,
+      prompt: tool.prompt,
+      source: "",
+      values: {},
+      status: "draft",
+      history: [],
+      temperature: anotherTemperature,
+      replaces: tool.id,
     };
     set({ draft, activeId: draft.id, phase: "building", notice: null });
   },
@@ -106,7 +135,9 @@ export const useTools = create<State & Actions>((set, get) => ({
         status: "saved",
         values: defaultsOf(parseSpec(draft.source).nodes, draft.values),
       };
-      const others = state.tools.filter((tool) => tool.source !== saved.source);
+      const others = state.tools.filter(
+        (tool) => tool.source !== saved.source && tool.id !== draft.replaces,
+      );
       return { tools: [saved, ...others], draft: null, phase: "ready" };
     }),
 

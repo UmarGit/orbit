@@ -52,7 +52,7 @@ export function createBrowserProvider(url = modelUrl): ModelProvider {
           prompt: tunedPrompt(request.input),
           stream: true,
           max_tokens: request.maxTokens,
-          temperature: 0,
+          temperature: request.temperature ?? 0,
           stop: ["<|im_end|>"],
           ...(request.grammar ? { grammar: request.grammar } : {}),
           abortSignal: AbortSignal.any([signal, stalled.signal]),

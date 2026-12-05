@@ -4,6 +4,7 @@ export type GenerateRequest = {
   input: string;
   grammar?: string;
   maxTokens: number;
+  temperature?: number;
 };
 
 export type GeneratedToken = { text: string; logprob?: number };

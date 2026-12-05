@@ -33,6 +33,7 @@ const sourceOf = (id: string) => {
 export function useBuildStream(tool: Tool | null, scheduler: Scheduler): void {
   const draftId = tool?.status === "draft" ? tool.id : null;
   const prompt = tool?.prompt ?? "";
+  const temperature = tool?.temperature ?? 0;
 
   useEffect(() => {
     if (!draftId) return;
@@ -44,7 +45,7 @@ export function useBuildStream(tool: Tool | null, scheduler: Scheduler): void {
     const { signal } = controller;
     void drain(
       async () => {
-        for await (const token of provider.stream(buildRequest(prompt), signal)) {
+        for await (const token of provider.stream(buildRequest(prompt, temperature), signal)) {
           run.token();
           appendSource(draftId, token.text);
         }
@@ -66,7 +67,7 @@ export function useBuildStream(tool: Tool | null, scheduler: Scheduler): void {
       scheduler.clear();
       finishRun(run, "cancelled", null);
     };
-  }, [draftId, prompt, scheduler]);
+  }, [draftId, prompt, temperature, scheduler]);
 }
 
 function* completeLines(buffer: string): Generator<string> {

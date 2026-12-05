@@ -96,3 +96,11 @@ test.describe("reduced motion", () => {
     await expect(page.locator('[data-node="memory"]')).toContainText("3.5");
   });
 });
+
+test("an off-topic question gets a line from Orbi, not a tool", async ({ page }) => {
+  await page.getByRole("textbox", { name: "Describe a tool" }).fill("where is bathroom?");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toContainText("ML and numbers");
+  await expect(page.getByRole("textbox", { name: "Describe a tool" })).toBeVisible();
+  await expect(page.locator("[data-tool]")).toHaveCount(0);
+});

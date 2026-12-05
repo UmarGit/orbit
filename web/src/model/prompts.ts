@@ -1,7 +1,7 @@
 import buildTemplate from "../../../shared/prompts/build.md?raw";
 import patchTemplate from "../../../shared/prompts/patch.md?raw";
 import { goldenPatches, goldenSpecs } from "../golden";
-import { patchGrammar, toolGrammar } from "./grammar";
+import { patchGrammar, specGrammar } from "./grammar";
 import { normalizePaste } from "./paste";
 import type { GenerateRequest } from "./types";
 
@@ -23,9 +23,16 @@ export const patchSystem = fill(
     .join("\n\n"),
 );
 
-export function buildRequest(prompt: string): GenerateRequest {
+export function buildRequest(prompt: string, temperature = 0): GenerateRequest {
   const input = normalizePaste(prompt);
-  return { system: buildSystem, prompt: input, input, grammar: toolGrammar, maxTokens: 1024 };
+  return {
+    system: buildSystem,
+    prompt: input,
+    input,
+    grammar: specGrammar,
+    maxTokens: 1024,
+    temperature,
+  };
 }
 
 export function patchRequest(source: string, change: string): GenerateRequest {

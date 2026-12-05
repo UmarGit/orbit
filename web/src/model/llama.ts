@@ -37,7 +37,7 @@ export function createLlamaServerProvider(base = llamaUrl): ModelProvider {
         body: JSON.stringify({
           prompt: tunedPrompt(request.input),
           n_predict: request.maxTokens,
-          temperature: 0,
+          temperature: request.temperature ?? 0,
           stop: ["<|im_end|>"],
           ...(request.grammar ? { grammar: request.grammar } : {}),
           stream: true,
