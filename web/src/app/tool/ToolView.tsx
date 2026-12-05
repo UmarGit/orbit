@@ -1,10 +1,11 @@
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { activeRun } from "../../metrics/runs";
+import { useModel } from "../../model";
 import { canvasHeights, canvasWidth, quickFade, useRevealScheduler } from "../../motion";
 import { isInput, parseSpec, SpecEvaluator } from "../../spec";
 import { type Phase, type Tool, useTools } from "../../store/tools";
-import { Glyph } from "../../ui/Glyph";
+import { Glyph, type GlyphName } from "../../ui/Glyph";
 import { useBuildStream, usePatchStream } from "./streams";
 import { contentHeight, ToolCanvas } from "./ToolCanvas";
 
@@ -27,6 +28,8 @@ export function ToolView({ toolId }: { toolId: string }) {
   const change = useFrozenWhileExiting(useTools((state) => state.change));
   const close = useTools((state) => state.close);
   const undo = useTools((state) => state.undo);
+  const tryAnother = useTools((state) => state.tryAnother);
+  const random = useModel((state) => state.source !== "mock");
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(() => new Set());
   const queued = useRef(new Set<string>());
   const scheduler = useRevealScheduler<() => void>((run) => run());
@@ -104,14 +107,14 @@ export function ToolView({ toolId }: { toolId: string }) {
 
   return (
     <motion.main
-      className="relative isolate mx-auto w-full px-12 pt-8 pb-44"
+      className="relative isolate mx-auto w-full px-12 pt-5 pb-44"
       style={{ maxWidth: canvasWidth + 96 }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={quickFade}
     >
-      <div className="flex items-center justify-between">
+      <div className="flex h-8 items-center justify-between">
         <button
           type="button"
           onClick={close}
@@ -120,27 +123,32 @@ export function ToolView({ toolId }: { toolId: string }) {
           <Glyph name="chevronLeft" size={16} />
           Tools
         </button>
-        <AnimatePresence initial={false}>
-          {lastChange && phase === "ready" ? (
-            <motion.button
-              key="undo"
-              type="button"
-              onClick={undo}
-              title={`Undo "${lastChange}"`}
-              aria-keyshortcuts="Meta+Z"
-              className="-mr-2.5 flex h-8 items-center rounded-control px-2.5 text-footnote text-label-secondary transition-colors hover:text-label"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={quickFade}
-            >
-              Undo
-            </motion.button>
-          ) : null}
-        </AnimatePresence>
+        <div className="-mr-1.5 flex items-center gap-1">
+          <AnimatePresence initial={false}>
+            {!lastChange && random && phase === "ready" ? (
+              <IconButton
+                key="another"
+                glyph="refresh"
+                label="Try another"
+                hint="Build this question again with some randomness"
+                onClick={tryAnother}
+              />
+            ) : null}
+            {lastChange && phase === "ready" ? (
+              <IconButton
+                key="undo"
+                glyph="undo"
+                label="Undo"
+                hint={`Undo "${lastChange}"`}
+                shortcut="Meta+Z"
+                onClick={undo}
+              />
+            ) : null}
+          </AnimatePresence>
+        </div>
       </div>
 
-      <div className="relative mt-3" data-tool={tool.id} style={{ minHeight: reserved }}>
+      <div className="relative mt-2" data-tool={tool.id} style={{ minHeight: reserved }}>
         <ToolCanvas
           tool={tool}
           spec={spec}
@@ -150,5 +158,32 @@ export function ToolView({ toolId }: { toolId: string }) {
         />
       </div>
     </motion.main>
+  );
+}
+
+type IconButtonProps = {
+  glyph: GlyphName;
+  label: string;
+  hint: string;
+  shortcut?: string;
+  onClick: () => void;
+};
+
+function IconButton({ glyph, label, hint, shortcut, onClick }: IconButtonProps) {
+  return (
+    <motion.button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={hint}
+      aria-keyshortcuts={shortcut}
+      className="grid size-8 place-items-center rounded-pill text-label-secondary transition-colors hover:bg-fill-track hover:text-label"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={quickFade}
+    >
+      <Glyph name={glyph} size={17} />
+    </motion.button>
   );
 }

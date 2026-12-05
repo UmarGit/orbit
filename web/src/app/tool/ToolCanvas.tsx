@@ -86,6 +86,7 @@ export function contentHeight(spec: ParsedSpec): number {
 
 export function ToolCanvas({ tool, spec, evaluator, building, isRevealed }: Props) {
   const { header } = spec;
+  const question = tool.prompt !== tool.goldenId ? tool.prompt.split("\n")[0] : null;
   const tint = tintColor(header?.tint ?? "graphite");
   const columns = slotsOf(spec);
   const setValue = useTools((state) => state.setValue);
@@ -114,7 +115,12 @@ export function ToolCanvas({ tool, spec, evaluator, building, isRevealed }: Prop
           {header ? (
             <BlurIn key="header" className="absolute inset-0 flex items-center gap-3">
               <Orb tint={header.tint} glyph={header.icon} flat />
-              <h2 className="truncate text-title">{header.title}</h2>
+              <div className="flex min-w-0 flex-col">
+                <h2 className="truncate text-title">{header.title}</h2>
+                {question ? (
+                  <p className="truncate text-footnote text-label-tertiary">{question}</p>
+                ) : null}
+              </div>
             </BlurIn>
           ) : (
             <Skeleton key="thinking" kind="header" />

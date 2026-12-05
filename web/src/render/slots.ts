@@ -31,7 +31,7 @@ export function presetHeight(count: number): number {
 
 export const slotGap = 16;
 
-export const canvasChrome = { header: 40, gap: 28 } as const;
+export const canvasChrome = { header: 48, gap: 24 } as const;
 
 export function columnHeight(heights: readonly number[]): number {
   if (heights.length === 0) return 0;
